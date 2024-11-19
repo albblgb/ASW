@@ -7,7 +7,7 @@ Please refer to our previous [repository](https://github.com/albblgb/Hiding-imag
 ## Get Started
 Run `python main.py`
 
-- Results will be saved in the "./result" folder.
+Results will be saved in the "./result" folder.
 
 ## Citation
 If you find our paper or code useful for your research, please cite:
