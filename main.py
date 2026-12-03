@@ -408,22 +408,10 @@ for i in range(len(saturation_factor_list)):
     logger.info('saturation shifting distance: {}, wm_avg_ss_acc: {:.4f}, wm_max_ss_acc: {:.4f}, wm_min_ss_acc: {:.4f},'.format(saturation_factor_list[i], np.array(wm_ss_acc_list[i]).mean(), np.array(wm_ss_acc_list[i]).max(), np.array(wm_ss_acc_list[i]).min()))
 
 
-# ''' crop '''
-''' dropout '''
-for i in range(len(do_list)):  
-    logger.info('dropout prop: {}, wm_avg_do_acc: {:.4f}, wm_max_do_acc: {:.4f}, wm_min_do_acc: {:.4f},'.format(do_list[i], np.array(wm_do_acc_list[i]).mean(), np.array(wm_do_acc_list[i]).max(), np.array(wm_do_acc_list[i]).min()))
+
 ''' cropout '''
 for i in range(len(co_list)):
     logger.info('cropout prop: {}, wm_avg_co_acc: {:.4f}, wm_max_co_acc: {:.4f}, wm_min_co_acc: {:.4f},'.format(co_list[i], np.array(wm_co_acc_list[i]).mean(), np.array(wm_co_acc_list[i]).max(), np.array(wm_co_acc_list[i]).min()))
-''' crop '''
-for i in range(len(cr_list)): 
-    logger.info('non-geometric crop prop: {}, wm_avg_cr_acc: {:.4f}, wm_max_cr_acc: {:.4f}, wm_min_cr_acc: {:.4f},'.format(cr_list[i], np.array(wm_cr_acc_list[i]).mean(), np.array(wm_cr_acc_list[i]).max(), np.array(wm_cr_acc_list[i]).min()))
-
-
-
-''' geometric crop '''
-for i in range(len(crr_list)): 
-    logger.info('geometric crop prop (crop-resize): {}, wm_avg_crr_acc: {:.4f}, wm_max_crr_acc: {:.4f}, wm_min_crr_acc: {:.4f},'.format(crr_list[i], np.array(wm_crr_acc_list[i]).mean(), np.array(wm_crr_acc_list[i]).max(), np.array(wm_crr_acc_list[i]).min()))
 ''' resize '''
 for i in range(len(rs_list)):  
     logger.info('resize to: {}, wm_avg_rs_acc: {:.4f}, wm_max_rs_acc: {:.4f}, wm_min_rs_acc: {:.4f},'.format(rs_list[i], np.array(wm_rs_acc_list[i]).mean(), np.array(wm_rs_acc_list[i]).max(), np.array(wm_rs_acc_list[i]).min()))
