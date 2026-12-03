@@ -61,12 +61,6 @@ def salt_and_pepper(img, prob):
     return img
 
 
-def hue_shifting(img, factor=0.1):
-    factor = factor if random.randint(0, 1) % 2 == 0 else factor * (-1)
-    hue_change = torchvision.transforms.ColorJitter(hue=(factor, factor))
-    return quantization(hue_change(img))
-
-
 def brightness_shifting(img, factor=0.2):
     factor = factor if random.randint(0, 1) % 2 == 0 else factor * (-1)
     factor += 1
@@ -86,16 +80,6 @@ def saturation_shifting(img, factor=0.2):
     factor += 1
     saturation_change = torchvision.transforms.ColorJitter(saturation=(factor, factor))
     return quantization(saturation_change(img))
-
-
-def dropout(img, wm_img, prop=0.3):
-    # Drops random pixels from the noised image and substitues them with the pixels from the cover image
-    mask = np.random.choice([0.0, 1.0], wm_img.shape[2:], p=[1 - prop, prop])
-    mask_tensor = torch.tensor(mask, device=wm_img.device, dtype=torch.float)
-    mask_tensor = mask_tensor.expand_as(wm_img).to(wm_img.device)
-    dropouted_wm_img = img * mask_tensor + wm_img * (1-mask_tensor)
-
-    return dropouted_wm_img
 
 
 def cropout(img, wm_img, prop=0.3):
@@ -119,26 +103,6 @@ def cropout(img, wm_img, prop=0.3):
     return cropouted_wm_img
     
 
-def crop(wm_img, prop=0.96):
-    
-    prop = pow(prop, 0.5)
-    img_height = wm_img.shape[2]
-    img_width = wm_img.shape[3]
-
-    crop_height = int(img_height * prop)
-    crop_width = int(img_width * prop)
-
-    h_start = np.random.randint(0, img_height - crop_height)
-    w_start = np.random.randint(0, img_width - crop_width)
-
-    h_end = h_start + crop_height
-    w_end = w_start + crop_width
-    
-    croped_img = torch.ones_like(wm_img)
-    croped_img[:, :, h_start:h_end, w_start:w_end] = wm_img[:, :, h_start:h_end, w_start:w_end]
-    return croped_img
-
-
 def resize_wm_img(img, scale_ratio, img_size):
     new_size = int(scale_ratio * img_size)
     resize = torchvision.transforms.Resize((new_size))
@@ -151,33 +115,5 @@ def rotate_wm_img(img, angle=90):
     img_rotated = torchvision.transforms.functional.rotate(img, angle)
     rotate_back = torchvision.transforms.functional.rotate(img_rotated, -1*angle)
     return rotate_back
-
-
-def crop_resize(wm_img, crop_prop, img_size):
-
-    prop = pow(crop_prop, 0.5)
-    img_height = wm_img.shape[2]
-    img_width = wm_img.shape[3]
-
-    crop_height = int(img_height * prop)
-    crop_width = int(img_width * prop)
-
-    h_start = np.random.randint(0, img_height - crop_height)
-    w_start = np.random.randint(0, img_width - crop_width)
-
-    h_end = h_start + crop_height
-    w_end = w_start + crop_width
-
-    geometric_croped_img = wm_img[:, :, h_start:h_end, w_start:w_end]
-    # print(geometric_croped_img.shape)
-
-    # resize back to 256 x 256
-    resize = torchvision.transforms.Resize((img_size))
-    geometric_croped_img = resize(geometric_croped_img)
-    # print(geometric_croped_img.shape)
-
-    return geometric_croped_img
-
-
 
 
