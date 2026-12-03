@@ -20,8 +20,7 @@ from utils import calculate_ssim, calculate_psnr, init_weights, logging, logger_
 from distortions import jpeg_compression, gaussian_blur, median_blur
 from distortions import gaussian_noise, poisson_noise, salt_and_pepper
 from distortions import brightness_shifting, contrast_shifting, saturation_shifting
-from distortions import dropout, cropout, crop
-from distortions import resize_wm_img, rotate_wm_img, crop_resize 
+from distortions import cropout, resize_wm_img, rotate_wm_img
 
 
 # settings
@@ -32,7 +31,7 @@ alpha = 0.75
 eps = 0.01 # for re-embedding
 num_bits = 36
 img_size = 256
-gpu_idx = '3'
+gpu_idx = '0'
 img_dir = './imagenet/test'
 img_dataset = img_dir.split('/')[-2]
 
@@ -73,13 +72,10 @@ wm_cs_acc_list = [[], [], [], [], []] # for contrast shifting
 wm_ss_acc_list = [[], [], [], [], []] # for saturation shifting
 wm_bs_acc_list = [[], [], [], [], []] # for brightness shifting
 
-wm_do_acc_list = [[], [], [], [], []] # for dropout
 wm_co_acc_list = [[], [], [], [], []] # for cropout
-wm_cr_acc_list = [[], [], [], [], []] # for crop
-
 wm_rs_acc_list = [[], [], [], [], []] # for resize
 wm_rt_acc_list = [[], [], [], [], []] # for rotation
-wm_crr_acc_list = [[], [], [], [], []] # for crop_resize
+
 
 
 total_running_times = []
@@ -115,7 +111,7 @@ for i in range(len(image_path_list)):
     cur_wm_img_list = []; cur_psnr_list = []
     cur_running_times = 0; search_success = True
     
-    while(cur_psnr < 32):  # if the quality of the watermarked images is poor, we re-embedding ...
+    while(cur_psnr < 36):  # if the quality of the watermarked images is poor, we re-embedding ...
 
         if cur_running_times >= 5:  # For each host image, we conduct the ASE algorithm on it at most 5 times.
             search_success = False
@@ -231,8 +227,6 @@ for i in range(len(image_path_list)):
         wm_mb_acc_list[k].append(wm_distorted_acc)
     print('wm acc under median blur with various ks [', *ks_list, '] are [', *wm_mb_acc, ']')
 
-
-
     ''' guassian noise (termed as gn for short) '''
     wm_gn_acc = []
     sigma_list = [10, 20, 30, 40, 50] # standard deviation of the guassian noise with fixed mean (i.e., 0)
@@ -308,19 +302,6 @@ for i in range(len(image_path_list)):
     print('wm acc under saturation shifting with various distances [', *saturation_factor_list, '] are [', *wm_ss_acc, ']')
 
 
-
-    ''' dropout (termed as do for short) '''
-    wm_do_acc = []
-    do_list = [0.15, 0.3, 0.45, 0.6, 0.75] # prop of drops random pixels from the noised image and substitues them with the pixels from the cover image
-    for k in range(len(do_list)):
-        wm_image_distorted = dropout(img, wm_img, do_list[k])
-        wm_distorted_acc = len(torch.nonzero((model(wm_image_distorted)>0).float().view(-1) != wm.view(-1))) / wm.numel()
-        wm_do_acc.append(wm_distorted_acc)
-        wm_do_acc_list[k].append(wm_distorted_acc)
-    
-    print('wm acc under dropout with various prop [', *do_list, '] are [', *wm_do_acc, ']')
-
-
     ''' cropout (termed as co for short) '''
     wm_co_acc = []
     co_list = [0.15, 0.3, 0.45, 0.6, 0.75] # prop of drops random pixels from the noised image and substitues them with the pixels from the cover image
@@ -331,33 +312,6 @@ for i in range(len(image_path_list)):
         wm_co_acc_list[k].append(wm_distorted_acc)
     
     print('wm acc under cropout with various prop [', *co_list, '] are [', *wm_co_acc, ']')
-
-
-    ''' crop (termed as cr for short) '''
-    wm_cr_acc = []
-    cr_list = [0.95, 0.90, 0.85, 0.80, 0.75] # prop of the crop area
-
-    for k in range(len(cr_list)):
-        wm_image_distorted = crop(wm_img, cr_list[k])
-        wm_distorted_acc = len(torch.nonzero((model(wm_image_distorted)>0).float().view(-1) != wm.view(-1))) / wm.numel()
-        wm_cr_acc.append(wm_distorted_acc)
-        wm_cr_acc_list[k].append(wm_distorted_acc)
-    
-    print('wm acc under crop with various prop [', *cr_list, '] are [', *wm_cr_acc, ']')
-
-
-    ''' crop_resize (termed as crr for short) '''
-    wm_crr_acc = []
-    crr_list = [0.99, 0.98, 0.97, 0.96, 0.95] # prop of the crop area
-    # crr_list = [0.98, 0.96, 0.94, 0.92, 0.90] # prop of the crop area
-
-    for k in range(len(crr_list)):
-        wm_image_distorted = crop_resize(wm_img, crr_list[k], img_size)
-        wm_distorted_acc = len(torch.nonzero((model(wm_image_distorted)>0).float().view(-1) != wm.view(-1))) / wm.numel()
-        wm_crr_acc.append(wm_distorted_acc)
-        wm_crr_acc_list[k].append(wm_distorted_acc)
-    
-    print('wm acc under crop with various prop [', *crr_list, '] are [', *wm_crr_acc, ']')
 
 
     ''' resize (termed as rs for short) '''
